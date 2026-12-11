@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Christmas Wishlist</title>
+<meta name="theme-color" content="#1f4d3a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --green: #1f4d3a;
+    --green-2: #2e6b52;
+    --red: #b3282d;
+    --cream: #fbf7f0;
+    --card: #ffffff;
+    --ink: #1d1d1b;
+    --muted: #6b6b66;
+    --line: #e6dfd2;
+    --gold: #c99a3b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: calc(18px + env(safe-area-inset-top)) 18px 18px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .2px; }
+  header p { margin: 4px 0 0; opacity: .8; font-size: .9rem; }
+  .me { margin-top: 10px; font-size: .85rem; opacity: .9; }
+  .me button { background: none; border: none; color: #fff; text-decoration: underline; padding: 0; font-size: inherit; cursor: pointer; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 14px 120px; }
+
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; position: sticky; top: 0; background: var(--cream); z-index: 5; }
+  .tab {
+    flex: 0 0 auto; border: 1px solid var(--line); background: var(--card);
+    border-radius: 999px; padding: 8px 16px; font-size: .95rem; font-weight: 600; cursor: pointer; color: var(--ink);
+  }
+  .tab.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .kid { margin-bottom: 22px; }
+  .kid-head { display: flex; align-items: baseline; justify-content: space-between; margin: 6px 2px 8px; }
+  .kid-head h2 { margin: 0; font-size: 1.15rem; }
+  .kid-head .count { color: var(--muted); font-size: .85rem; }
+
+  .gift {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .gift .body { flex: 1; min-width: 0; }
+  .gift .name { font-weight: 600; font-size: 1rem; word-wrap: break-word; }
+  .gift .meta { color: var(--muted); font-size: .82rem; margin-top: 3px; }
+  .gift a.link { display: inline-block; margin-top: 6px; font-size: .88rem; color: var(--green-2); word-break: break-all; }
+  .gift.claimed { background: #f3f1ec; }
+  .gift.claimed .name { text-decoration: line-through; color: var(--muted); }
+  .badge { display: inline-block; background: var(--gold); color: #fff; font-size: .72rem; font-weight: 700; border-radius: 6px; padding: 2px 7px; margin-top: 6px; }
+  .actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 12px; font-size: .88rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-claim { background: var(--red); color: #fff; }
+  .btn-unclaim { background: #e9e4da; color: var(--ink); }
+  .btn-remove { background: none; color: var(--muted); padding: 4px 6px; font-weight: 500; font-size: .8rem; text-decoration: underline; }
+  .empty { color: var(--muted); font-size: .9rem; padding: 10px 4px; }
+
+  .fab {
+    position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom));
+    background: var(--red); color: #fff; border: none; border-radius: 999px;
+    padding: 14px 20px; font-size: 1rem; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer;
+  }
+
+  dialog { border: none; border-radius: 18px; padding: 0; width: min(94vw, 460px); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .sheet { padding: 20px; }
+  .sheet h3 { margin: 0 0 14px; }
+  label { display: block; font-size: .85rem; font-weight: 600; margin: 12px 0 6px; }
+  input, select, textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; font-family: inherit; background: #fff;
+  }
+  .kid-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kid-pick button { padding: 12px 0; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+  .kid-pick button.sel { background: var(--green); color: #fff; border-color: var(--green); }
+  .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  .btn-primary { background: var(--green); color: #fff; padding: 11px 18px; }
+  .btn-ghost { background: #eee9df; color: var(--ink); padding: 11px 18px; }
+  .err { color: var(--red); font-size: .85rem; margin-top: 8px; min-height: 1em; }
+
+  .banner { background: #fff4d6; border: 1px solid #f0dca0; color: #6b5413; padding: 10px 12px; border-radius: 10px; font-size: .85rem; margin-bottom: 12px; }
+  .status { text-align: center; color: var(--muted); padding: 30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎄 Family Christmas Wishlist</h1>
+  <p>Add gift ideas for the kids, then claim one so nobody doubles up.</p>
+  <div class="me" id="me"></div>
+</header>
+
+<main>
+  <div id="banner"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="lists"><div class="status">Loading…</div></div>
+</main>
+
+<button class="fab" id="addBtn">＋ Add gift</button>
+
+<dialog id="addDialog">
+  <form class="sheet" id="addForm" method="dialog" novalidate>
+    <h3>Add a gift</h3>
+    <label>For which kid?</label>
+    <div class="kid-pick" id="kidPick"></div>
+    <label for="gName">Gift</label>
+    <input id="gName" maxlength="120" placeholder="e.g. LEGO Friends treehouse" autocomplete="off">
+    <label for="gLink">Purchase link (optional)</label>
+    <input id="gLink" type="text" inputmode="url" autocapitalize="off" placeholder="https://…" autocomplete="off">
+    <label for="gNote">Note (optional)</label>
+    <input id="gNote" maxlength="160" placeholder="Size, color, price…" autocomplete="off">
+    <div class="err" id="addErr"></div>
+    <div class="row">
+      <button type="button" class="btn btn-ghost" id="addCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="nameDialog">
+  <form class="sheet" id="nameForm" method="dialog">
+    <h3>What's your name?</h3>
+    <p style="margin:0;color:var(--muted);font-size:.9rem">This shows next to gifts you add or claim, so the family knows who's getting what.</p>
+    <label for="nameInput">Your name</label>
+    <input id="nameInput" maxlength="40" placeholder="e.g. Aunt Diana" autocomplete="given-name">
+    <div class="err" id="nameErr"></div>
+    <div class="row"><button type="submit" class="btn btn-primary">Save</button></div>
+  </form>
+</dialog>
+
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+
+const KIDS = ["A", "M", "S", "K"];
+const $ = (id) => document.getElementById(id);
+
+// ---------- tiny safe-storage helpers ----------
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+// ---------- data backend: Firebase if configured, else local demo ----------
+const configured = firebaseConfig && firebaseConfig.projectId && !String(firebaseConfig.projectId).startsWith("PASTE");
+let backend;
+
+if (configured) {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const app = initializeApp(firebaseConfig);
+  const db = fs.getFirestore(app);
+  const col = fs.collection(db, "gifts");
+  backend = {
+    subscribe(cb, onErr) {
+      return fs.onSnapshot(fs.query(col, fs.orderBy("createdAt", "asc")),
+        (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), onErr);
+    },
+    add(g) { return fs.addDoc(col, { ...g, createdAt: fs.serverTimestamp() }); },
+    remove(id) { return fs.deleteDoc(fs.doc(db, "gifts", id)); },
+    claim(id, by) { return fs.updateDoc(fs.doc(db, "gifts", id), { claimedBy: by, claimedAt: fs.serverTimestamp() }); },
+    unclaim(id) { return fs.updateDoc(fs.doc(db, "gifts", id), { claimedBy: null, claimedAt: null }); },
+  };
+} else {
+  $("banner").innerHTML = '<div class="banner"><b>Demo mode:</b> gifts are saved only on this device. Add your Firebase settings to <code>firebase-config.js</code> to share the list with the family.</div>';
+  const KEY = "wishlist-demo-gifts";
+  let gifts = JSON.parse(store.get(KEY) || "[]");
+  let listener = () => {};
+  const save = () => { store.set(KEY, JSON.stringify(gifts)); listener(gifts.slice()); };
+  backend = {
+    subscribe(cb) { listener = cb; cb(gifts.slice()); },
+    async add(g) { gifts.push({ ...g, id: crypto.randomUUID(), createdAt: Date.now() }); save(); },
+    async remove(id) { gifts = gifts.filter((g) => g.id !== id); save(); },
+    async claim(id, by) { gifts = gifts.map((g) => g.id === id ? { ...g, claimedBy: by } : g); save(); },
+    async unclaim(id) { gifts = gifts.map((g) => g.id === id ? { ...g, claimedBy: null } : g); save(); },
+  };
+}
+
+// ---------- who am I ----------
+let myName = store.get("wishlist-name") || "";
+function renderMe() {
+  $("me").innerHTML = myName
+    ? `Signed in as <b>${esc(myName)}</b> · <button id="changeName">change</button>`
+    : "";
+  const c = $("changeName");
+  if (c) c.onclick = () => askName();
+}
+function askName() {
+  return new Promise((resolve) => {
+    $("nameInput").value = myName;
+    $("nameErr").textContent = "";
+    $("nameDialog").showModal();
+    $("nameForm").onsubmit = (e) => {
+      e.preventDefault();
+      const v = $("nameInput").value.trim();
+      if (!v) { $("nameErr").textContent = "Please enter a name."; return; }
+      myName = v; store.set("wishlist-name", v);
+      $("nameDialog").close(); renderMe(); render(); resolve(v);
+    };
+  });
+}
+async function ensureName() { return myName || askName(); }
+
+// ---------- rendering ----------
+let gifts = [];
+let activeTab = store.get("wishlist-tab") || "All";
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function safeUrl(u) {
+  try { const x = new URL(u); return (x.protocol === "http:" || x.protocol === "https:") ? x.href : ""; } catch { return ""; }
+}
+function shortHost(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "link"; } }
+
+function renderTabs() {
+  $("tabs").innerHTML = ["All", ...KIDS].map((t) =>
+    `<button class="tab ${t === activeTab ? "active" : ""}" data-tab="${t}">${t === "All" ? "All kids" : t}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => {
+    activeTab = b.dataset.tab; store.set("wishlist-tab", activeTab); render();
+  });
+}
+
+function giftHTML(g) {
+  const url = safeUrl(g.link);
+  const claimed = !!g.claimedBy;
+  const mine = claimed && g.claimedBy === myName;
+  return `
+    <div class="gift ${claimed ? "claimed" : ""}">
+      <div class="body">
+        <div class="name">${esc(g.name)}</div>
+        ${g.note ? `<div class="meta">${esc(g.note)}</div>` : ""}
+        ${url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(shortHost(url))}</a>` : ""}
+        ${g.addedBy ? `<div class="meta">Added by ${esc(g.addedBy)}</div>` : ""}
+        ${claimed ? `<div class="badge">✓ Claimed by ${esc(g.claimedBy)}${mine ? " (you)" : ""}</div>` : ""}
+      </div>
+      <div class="actions">
+        ${claimed
+          ? `<button class="btn btn-unclaim" data-act="unclaim" data-id="${g.id}">Unclaim</button>`
+          : `<button class="btn btn-claim" data-act="claim" data-id="${g.id}">Claim</button>`}
+        <button class="btn btn-remove" data-act="remove" data-id="${g.id}">Remove</button>
+      </div>
+    </div>`;
+}
+
+function render() {
+  renderTabs();
+  const kids = activeTab === "All" ? KIDS : [activeTab];
+  $("lists").innerHTML = kids.map((k) => {
+    const list = gifts.filter((g) => g.kid === k);
+    const open = list.filter((g) => !g.claimedBy).length;
+    // unclaimed first, claimed at bottom
+    list.sort((a, b) => (!!a.claimedBy) - (!!b.claimedBy));
+    return `
+      <section class="kid">
+        <div class="kid-head"><h2>🎁 ${k}</h2><span class="count">${list.length ? `${open} of ${list.length} still open` : ""}</span></div>
+        ${list.length ? list.map(giftHTML).join("") : `<div class="empty">No gifts yet for ${k}.</div>`}
+      </section>`;
+  }).join("");
+}
+
+$("lists").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const { act, id } = b.dataset;
+  const g = gifts.find((x) => x.id === id);
+  if (!g) return;
+  try {
+    if (act === "claim") {
+      const n = await ensureName();
+      await backend.claim(id, n);
+    } else if (act === "unclaim") {
+      if (g.claimedBy && g.claimedBy !== myName && !confirm(`${g.claimedBy} claimed this. Unclaim it anyway?`)) return;
+      await backend.unclaim(id);
+    } else if (act === "remove") {
+      if (!confirm(`Remove "${g.name}" from ${g.kid}'s list?`)) return;
+      await backend.remove(id);
+    }
+  } catch (err) { console.error(err); alert("Something went wrong. Check your connection and try again."); }
+});
+
+// ---------- add gift ----------
+let pickedKid = null;
+function renderKidPick() {
+  $("kidPick").innerHTML = KIDS.map((k) => `<button type="button" class="${k === pickedKid ? "sel" : ""}" data-kid="${k}">${k}</button>`).join("");
+  $("kidPick").querySelectorAll("button").forEach((b) => b.onclick = () => { pickedKid = b.dataset.kid; renderKidPick(); });
+}
+$("addBtn").onclick = async () => {
+  await ensureName();
+  pickedKid = KIDS.includes(activeTab) ? activeTab : null;
+  renderKidPick();
+  $("gName").value = ""; $("gLink").value = ""; $("gNote").value = ""; $("addErr").textContent = "";
+  $("addDialog").showModal();
+};
+$("addCancel").onclick = () => $("addDialog").close();
+$("addForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $("gName").value.trim();
+  let link = $("gLink").value.trim();
+  const note = $("gNote").value.trim();
+  if (!pickedKid) return ($("addErr").textContent = "Pick which kid this is for.");
+  if (!name) return ($("addErr").textContent = "Enter the gift name.");
+  if (link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+  if (link && !safeUrl(link)) return ($("addErr").textContent = "That link doesn't look right.");
+  try {
+    await backend.add({ kid: pickedKid, name, link: link || "", note: note || "", addedBy: myName, claimedBy: null });
+    $("addDialog").close();
+  } catch (err) { console.error(err); $("addErr").textContent = "Couldn't save. Check your connection."; }
+};
+
+// ---------- start ----------
+renderMe();
+backend.subscribe((list) => { gifts = list; render(); },
+  (err) => { console.error(err); $("lists").innerHTML = '<div class="status">Couldn\'t load the list. Check the Firebase setup.</div>'; });
+if (!myName) askName();
+</script>
+</body>
+</html>
